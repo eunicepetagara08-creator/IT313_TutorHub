@@ -37,7 +37,7 @@ export default function SessionDetailsScreen({
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#C83255" />
         <Text style={styles.statusText}>
           Loading session details...
         </Text>
@@ -171,7 +171,7 @@ function InfoRow({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF7F8',
   },
   banner: {
     padding: 25,
@@ -179,17 +179,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   category: {
-    color: '#2563EB',
+    color: '#C83255',
     fontWeight: '700',
     marginBottom: 12,
   },
   subject: {
     fontSize: 25,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#29232A',
   },
   tutor: {
-    color: '#475569',
+    color: '#55464C',
     fontSize: 15,
     marginTop: 10,
   },
@@ -199,12 +199,12 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#29232A',
     marginTop: 18,
     marginBottom: 12,
   },
   description: {
-    color: '#64748B',
+    color: '#82747A',
     fontSize: 14,
     lineHeight: 22,
   },
@@ -213,17 +213,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#F1DCE2',
   },
   infoLabel: {
-    color: '#64748B',
+    color: '#82747A',
   },
   infoValue: {
-    color: '#0F172A',
+    color: '#29232A',
     fontWeight: '600',
   },
   bookButton: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#C83255',
     padding: 17,
     borderRadius: 13,
     alignItems: 'center',
@@ -238,11 +238,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF7F8',
     padding: 24,
   },
   statusText: {
-    color: '#64748B',
+    color: '#82747A',
     marginTop: 12,
     textAlign: 'center',
   },
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   backText: {
-    color: '#2563EB',
+    color: '#C83255',
     marginTop: 15,
   },
 });

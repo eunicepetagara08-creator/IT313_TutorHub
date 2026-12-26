@@ -1,6 +1,11 @@
 
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+};
+
 export type MainTabParamList = {
   Sessions: undefined;
   Bookings: undefined;

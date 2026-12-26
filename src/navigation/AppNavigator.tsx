@@ -7,23 +7,29 @@ import SessionsScreen from '@/screens/SessionsScreen';
 import BookingsScreen from '@/screens/BookingsScreen';
 import ProfileScreen from '@/screens/ProfileScreen';
 
+import { useBookings } from '@/hooks/useBookings';
+
 import type { MainTabParamList } from './types';
+import { useAppTheme } from '@/context/ThemeContext';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function AppNavigator() {
+  const { data: bookings = [] } = useBookings();
+  const { colors } = useAppTheme();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: '#2563EB',
-        tabBarInactiveTintColor: '#94A3B8',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
           height: 65,
           paddingBottom: 8,
           paddingTop: 8,
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E2E8F0',
+          backgroundColor: colors.tabBar,
+          borderTopColor: colors.border,
         },
         tabBarIcon: ({ color, size }) => {
           let iconName: React.ComponentProps<typeof Ionicons>['name'];
@@ -37,18 +43,34 @@ export default function AppNavigator() {
           }
 
           return (
-            <Ionicons
-              name={iconName}
-              size={size}
-              color={color}
-            />
+            <Ionicons name={iconName} size={size} color={color} />
           );
         },
       })}
     >
-      <Tab.Screen name="Sessions" component={SessionsScreen} />
-      <Tab.Screen name="Bookings" component={BookingsScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen
+        name="Sessions"
+        component={SessionsScreen}
+      />
+
+      <Tab.Screen
+        name="Bookings"
+        component={BookingsScreen}
+        options={{
+          tabBarBadge:
+            bookings.length > 0 ? bookings.length : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.primary,
+            color: '#FFFFFF',
+            fontSize: 11,
+          },
+        }}
+      />
+
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+      />
     </Tab.Navigator>
   );
 }

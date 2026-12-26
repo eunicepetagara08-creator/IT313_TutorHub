@@ -1,4 +1,6 @@
-import React from 'react';
+
+import React, { memo } from 'react';
+
 import {
   View,
   Text,
@@ -11,14 +13,19 @@ import type { TutorSession } from '@/types/tutoring';
 type SessionCardProps = {
   session: TutorSession;
   onPress: () => void;
+  distance?: number | null;
 };
 
-export default function SessionCard({
+function SessionCard({
   session,
   onPress,
+  distance,
 }: SessionCardProps) {
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable
+      style={styles.card}
+      onPress={onPress}
+    >
       <View
         style={[
           styles.colorBar,
@@ -58,10 +65,23 @@ export default function SessionCard({
         <Text style={styles.room}>
           {session.room}
         </Text>
+
+        {/* Display distance when Nearest First is active */}
+        {distance !== undefined && distance !== null && (
+          <View style={styles.distanceContainer}>
+            <Text style={styles.distanceText}>
+              📍 {distance < 1000
+                ? `${Math.round(distance)} m away`
+                : `${(distance / 1000).toFixed(2)} km away`}
+            </Text>
+          </View>
+        )}
       </View>
     </Pressable>
   );
 }
+
+export default memo(SessionCard);
 
 const styles = StyleSheet.create({
   card: {
@@ -70,7 +90,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#F1DCE2',
     elevation: 2,
   },
   colorBar: {
@@ -87,10 +107,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   category: {
-    color: '#2563EB',
+    color: '#C83255',
     fontSize: 12,
     fontWeight: '700',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#FFF0F3',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
@@ -103,32 +123,45 @@ const styles = StyleSheet.create({
   subject: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: '#29232A',
     marginBottom: 5,
   },
   tutor: {
     fontSize: 14,
-    color: '#4B5563',
+    color: '#82747A',
     marginBottom: 8,
   },
   description: {
     fontSize: 13,
-    color: '#6B7280',
+    color: '#A99BA0',
     lineHeight: 20,
   },
   divider: {
     height: 1,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#F1DCE2',
     marginVertical: 14,
   },
   info: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#374151',
+    color: '#55464C',
   },
   room: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#A99BA0',
     marginTop: 6,
+  },
+  distanceContainer: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FFF0F3',
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 20,
+    marginTop: 12,
+  },
+  distanceText: {
+    color: '#A52445',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

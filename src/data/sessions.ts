@@ -14,7 +14,7 @@ export const sessions: TutorSession[] = [
     lat: 8.57,
     lng: 124.78,
     seats: 5,
-    color: '#DBEAFE',
+    color: '#FCE8ED',
   },
   {
     id: '2',
@@ -44,7 +44,7 @@ export const sessions: TutorSession[] = [
     lat: 8.57,
     lng: 124.78,
     seats: 6,
-    color: '#DCFCE7',
+    color: '#FCE8ED',
   },
   {
     id: '4',
@@ -59,7 +59,7 @@ export const sessions: TutorSession[] = [
     lat: 8.57,
     lng: 124.78,
     seats: 5,
-    color: '#FEF3C7',
+    color: '#FFF0F3',
   },
   {
     id: '5',
@@ -74,7 +74,7 @@ export const sessions: TutorSession[] = [
     lat: 8.57,
     lng: 124.78,
     seats: 4,
-    color: '#EDE9FE',
+    color: '#F7D5DE',
   },
   {
     id: '6',
@@ -104,7 +104,7 @@ export const sessions: TutorSession[] = [
     lat: 8.57,
     lng: 124.78,
     seats: 6,
-    color: '#CFFAFE',
+    color: '#F7D5DE',
   },
   {
     id: '8',
@@ -119,6 +119,6 @@ export const sessions: TutorSession[] = [
     lat: 8.57,
     lng: 124.78,
     seats: 5,
-    color: '#F3E8FF',
+    color: '#FCE8ED',
   },
 ];

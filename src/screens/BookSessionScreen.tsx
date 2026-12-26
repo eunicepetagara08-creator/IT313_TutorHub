@@ -8,12 +8,20 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
+  ActivityIndicator,
   Alert,
 } from 'react-native';
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { sessions } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
+import {
+  useCreateBooking,
+  useBookings,
+} from '@/hooks/useBookings';
+
+import { hasConflict } from '@/utils/hasConflict';
+
 import type { RootStackParamList } from '@/navigation/types';
 
 type Props = NativeStackScreenProps<
@@ -27,9 +35,18 @@ export default function BookSessionScreen({
 }: Props) {
   const { sessionId } = route.params;
 
+  const { data: sessions = [] } = useSessions();
+
+  const {
+    data: bookings = [],
+    isLoading: bookingsLoading,
+  } = useBookings();
+
   const session = sessions.find(
-    (item) => item.id === sessionId,
+    (item) => item.id === sessionId
   );
+
+  const createBooking = useCreateBooking();
 
   const [studentId, setStudentId] = useState('');
   const [topic, setTopic] = useState('');
@@ -37,41 +54,100 @@ export default function BookSessionScreen({
   const [studentIdError, setStudentIdError] = useState('');
   const [topicError, setTopicError] = useState('');
 
-  if (!session) {
-    return (
-      <View style={styles.container}>
-        <Text>Session not found.</Text>
-      </View>
-    );
-  }
+  // Remember whether the student has chosen to book anyway.
+  const [bookAnyway, setBookAnyway] = useState(false);
 
-  const handleBooking = () => {
+  // Find sessions that the current student has already booked.
+  // Exclude the selected session itself.
+  const bookedSessions = sessions.filter((existingSession) => {
+    if (existingSession.id === sessionId) {
+      return false;
+    }
+
+    return bookings.some(
+      (booking) => booking.session_id === existingSession.id
+    );
+  });
+
+  // Find the first overlapping session.
+  const conflict = session
+    ? hasConflict(session, bookedSessions)
+    : null;
+
+  const handleBooking = async () => {
     const validStudentId = /^\d{10}$/.test(studentId.trim());
     const validTopic = topic.trim().length >= 5;
 
     setStudentIdError(
-      validStudentId ? '' : 'Student ID must contain exactly 10 digits.',
+      validStudentId
+        ? ''
+        : 'Student ID must contain exactly 10 digits.'
     );
 
     setTopicError(
-      validTopic ? '' : 'Topic must contain at least 5 characters.',
+      validTopic
+        ? ''
+        : 'Topic must contain at least 5 characters.'
     );
 
     if (!validStudentId || !validTopic) {
       return;
     }
 
-    Alert.alert(
-      'Booking Submitted!',
-      `Your demo booking for ${session.subject} has been confirmed.`,
-      [
-        {
-          text: 'OK',
-          onPress: () => navigation.popToTop(),
-        },
-      ],
-    );
+    // Wait for the student's bookings before checking conflicts.
+    if (bookingsLoading) {
+      Alert.alert(
+        'Please Wait',
+        'TutorHub is checking your existing bookings.'
+      );
+      return;
+    }
+
+    // First tap displays the conflict warning.
+    // Second tap allows the student to continue.
+    if (conflict && !bookAnyway) {
+      setBookAnyway(true);
+      return;
+    }
+
+    try {
+      await createBooking.mutateAsync({
+        sessionId,
+        studentId: studentId.trim(),
+        topic: topic.trim(),
+      });
+
+      Alert.alert(
+        'Booking Successful!',
+        `You have successfully booked ${
+          session?.subject ?? 'this session'
+        }.`,
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.popToTop(),
+          },
+        ]
+      );
+    } catch (error) {
+      Alert.alert(
+        'Booking Failed',
+        error instanceof Error
+          ? error.message
+          : 'Please try again.'
+      );
+    }
   };
+
+  if (!session) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title}>
+          Session not found.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -79,22 +155,65 @@ export default function BookSessionScreen({
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.title}>Book a Session</Text>
+      <Text style={styles.title}>
+        Book a Session
+      </Text>
 
       <Text style={styles.subtitle}>
         Complete the form to reserve your tutoring session.
       </Text>
 
       <View style={styles.sessionCard}>
-        <Text style={styles.sessionLabel}>Selected Session</Text>
-        <Text style={styles.sessionTitle}>{session.subject}</Text>
+        <Text style={styles.sessionLabel}>
+          Selected Session
+        </Text>
+
+        <Text style={styles.sessionTitle}>
+          {session.subject}
+        </Text>
+
         <Text style={styles.sessionInfo}>
           {session.day} · {session.start_time} - {session.end_time}
         </Text>
-        <Text style={styles.sessionInfo}>{session.room}</Text>
+
+        <Text style={styles.sessionInfo}>
+          {session.room}
+        </Text>
       </View>
 
-      <Text style={styles.label}>Student ID</Text>
+      {/* Schedule conflict warning */}
+      {conflict && (
+        <View style={styles.conflictCard}>
+          <Text style={styles.conflictTitle}>
+            Schedule Conflict Detected!
+          </Text>
+
+          <Text style={styles.conflictMessage}>
+            You already booked another tutoring session that overlaps
+            with this schedule.
+          </Text>
+
+          <Text style={styles.conflictSubject}>
+            {conflict.subject}
+          </Text>
+
+          <Text style={styles.conflictSchedule}>
+            {conflict.day} · {conflict.start_time} - {conflict.end_time}
+          </Text>
+
+          <Text style={styles.conflictRoom}>
+            Room: {conflict.room}
+          </Text>
+
+          <Text style={styles.conflictHint}>
+            Please review your schedule before continuing.
+          </Text>
+        </View>
+      )}
+
+      <Text style={styles.label}>
+        Student ID
+      </Text>
 
       <TextInput
         style={[
@@ -102,10 +221,12 @@ export default function BookSessionScreen({
           studentIdError ? styles.inputError : null,
         ]}
         placeholder="Enter your 10-digit Student ID"
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor="#A99BA0"
         value={studentId}
         onChangeText={(value) => {
-          setStudentId(value.replace(/\D/g, '').slice(0, 10));
+          setStudentId(
+            value.replace(/\D/g, '').slice(0, 10)
+          );
           setStudentIdError('');
         }}
         keyboardType="number-pad"
@@ -113,10 +234,14 @@ export default function BookSessionScreen({
       />
 
       {studentIdError ? (
-        <Text style={styles.error}>{studentIdError}</Text>
+        <Text style={styles.error}>
+          {studentIdError}
+        </Text>
       ) : null}
 
-      <Text style={styles.label}>Tutoring Topic</Text>
+      <Text style={styles.label}>
+        Tutoring Topic
+      </Text>
 
       <TextInput
         style={[
@@ -125,7 +250,7 @@ export default function BookSessionScreen({
           topicError ? styles.inputError : null,
         ]}
         placeholder="What topic do you need help with?"
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor="#A99BA0"
         value={topic}
         onChangeText={(value) => {
           setTopic(value);
@@ -137,17 +262,37 @@ export default function BookSessionScreen({
       />
 
       {topicError ? (
-        <Text style={styles.error}>{topicError}</Text>
+        <Text style={styles.error}>
+          {topicError}
+        </Text>
       ) : null}
 
       <Pressable
-        style={styles.submitButton}
+        style={[
+          styles.submitButton,
+          createBooking.isPending && styles.disabledButton,
+        ]}
         onPress={handleBooking}
+        disabled={createBooking.isPending}
       >
-        <Text style={styles.submitButtonText}>
-          Confirm Booking
-        </Text>
+        {createBooking.isPending ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.submitButtonText}>
+            {conflict
+              ? bookAnyway
+                ? 'Book Anyway'
+                : 'Review Conflict'
+              : 'Confirm Booking'}
+          </Text>
+        )}
       </Pressable>
+
+      {conflict && bookAnyway && (
+        <Text style={styles.warningNote}>
+          You can proceed despite the schedule conflict.
+        </Text>
+      )}
     </ScrollView>
   );
 }
@@ -155,7 +300,7 @@ export default function BookSessionScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFF7F8',
   },
   content: {
     padding: 22,
@@ -164,23 +309,23 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 27,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#29232A',
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#82747A',
     marginTop: 8,
     marginBottom: 25,
     lineHeight: 21,
   },
   sessionCard: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#FFF0F3',
     padding: 18,
     borderRadius: 15,
-    marginBottom: 25,
+    marginBottom: 20,
   },
   sessionLabel: {
-    color: '#2563EB',
+    color: '#C83255',
     fontSize: 12,
     fontWeight: '700',
     marginBottom: 8,
@@ -188,27 +333,68 @@ const styles = StyleSheet.create({
   sessionTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#29232A',
   },
   sessionInfo: {
-    color: '#475569',
+    color: '#55464C',
     marginTop: 7,
     fontSize: 13,
+  },
+  conflictCard: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    padding: 16,
+    borderRadius: 13,
+    marginBottom: 20,
+  },
+  conflictTitle: {
+    color: '#B91C1C',
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 8,
+  },
+  conflictMessage: {
+    color: '#7F1D1D',
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  conflictSubject: {
+    color: '#991B1B',
+    fontWeight: '800',
+    fontSize: 15,
+  },
+  conflictSchedule: {
+    color: '#7F1D1D',
+    fontSize: 13,
+    marginTop: 5,
+  },
+  conflictRoom: {
+    color: '#7F1D1D',
+    fontSize: 13,
+    marginTop: 5,
+  },
+  conflictHint: {
+    color: '#991B1B',
+    fontSize: 12,
+    marginTop: 12,
+    fontWeight: '600',
   },
   label: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#29232A',
     marginBottom: 9,
     marginTop: 12,
   },
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#F1DCE2',
     borderRadius: 12,
     padding: 15,
-    color: '#0F172A',
+    color: '#29232A',
     fontSize: 14,
   },
   topicInput: {
@@ -223,15 +409,24 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   submitButton: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#C83255',
     borderRadius: 12,
     padding: 17,
     alignItems: 'center',
     marginTop: 28,
   },
+  disabledButton: {
+    opacity: 0.6,
+  },
   submitButtonText: {
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 15,
+  },
+  warningNote: {
+    color: '#B45309',
+    textAlign: 'center',
+    fontSize: 12,
+    marginTop: 10,
   },
 });
