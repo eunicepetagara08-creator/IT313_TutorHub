@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
   View,
@@ -15,6 +14,10 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '@/navigation/types';
 import { loginStudent } from '@/services/authApi';
+import {
+  useAppTheme,
+  type ThemeColors,
+} from '@/context/ThemeContext';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
@@ -24,6 +27,9 @@ export default function LoginScreen({ navigation }: Props) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
 
   const handleLogin = async () => {
     setError('');
@@ -67,6 +73,7 @@ export default function LoginScreen({ navigation }: Props) {
         <TextInput
           style={styles.input}
           placeholder="Enter your email"
+          placeholderTextColor={colors.muted}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -79,6 +86,7 @@ export default function LoginScreen({ navigation }: Props) {
           <TextInput
             style={styles.passwordInput}
             placeholder="Enter your password"
+            placeholderTextColor={colors.muted}
             value={password}
             onChangeText={setPassword}
             secureTextEntry={!showPassword}
@@ -99,7 +107,7 @@ export default function LoginScreen({ navigation }: Props) {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <ActivityIndicator color={colors.primaryText} />
           ) : (
             <Text style={styles.buttonText}>Login</Text>
           )}
@@ -116,56 +124,83 @@ export default function LoginScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF7F8' },
-  content: { flexGrow: 1, justifyContent: 'center', padding: 25 },
-  logo: {
-    alignSelf: 'center',
-    width: 75,
-    height: 75,
-    borderRadius: 20,
-    backgroundColor: '#C83255',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 25,
-  },
-  logoText: { color: '#FFFFFF', fontSize: 28, fontWeight: 'bold' },
-  title: { fontSize: 28, fontWeight: 'bold', color: '#29232A', textAlign: 'center' },
-  subtitle: { color: '#82747A', textAlign: 'center', marginTop: 8 },
-  label: { color: '#55464C', fontWeight: '600', marginTop: 20, marginBottom: 8 },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#F1DCE2',
-    borderRadius: 12,
-    padding: 15,
-    color: '#29232A',
-  },
-  passwordBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#F1DCE2',
-    borderRadius: 12,
-    paddingHorizontal: 15,
-  },
-  passwordInput: { flex: 1, paddingVertical: 15, color: '#29232A' },
-  show: { color: '#C83255', fontWeight: '600' },
-  error: { color: '#DC2626', marginTop: 12 },
-  button: {
-    backgroundColor: '#C83255',
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 25,
-  },
-  buttonText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 },
-  registerRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 25,
-  },
-  link: { color: '#C83255', fontWeight: 'bold' },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { flexGrow: 1, justifyContent: 'center', padding: 25 },
+    logo: {
+      alignSelf: 'center',
+      width: 75,
+      height: 75,
+      borderRadius: 20,
+      backgroundColor: colors.primary,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 25,
+    },
+    logoText: {
+      color: colors.primaryText,
+      fontSize: 28,
+      fontWeight: 'bold',
+    },
+    title: {
+      fontSize: 28,
+      fontWeight: 'bold',
+      color: colors.text,
+      textAlign: 'center',
+    },
+    subtitle: {
+      color: colors.textSecondary,
+      textAlign: 'center',
+      marginTop: 8,
+    },
+    label: {
+      color: colors.label,
+      fontWeight: '600',
+      marginTop: 20,
+      marginBottom: 8,
+    },
+    input: {
+      backgroundColor: colors.input,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 15,
+      color: colors.text,
+    },
+    passwordBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.input,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: 15,
+    },
+    passwordInput: {
+      flex: 1,
+      paddingVertical: 15,
+      color: colors.text,
+    },
+    show: { color: colors.primary, fontWeight: '600' },
+    error: { color: colors.danger, marginTop: 12 },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 16,
+      borderRadius: 12,
+      alignItems: 'center',
+      marginTop: 25,
+    },
+    buttonText: {
+      color: colors.primaryText,
+      fontWeight: 'bold',
+      fontSize: 16,
+    },
+    registerRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: 25,
+    },
+    link: { color: colors.primary, fontWeight: 'bold' },
+  });

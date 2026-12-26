@@ -1,4 +1,3 @@
-
 import React, { memo } from 'react';
 
 import {
@@ -9,6 +8,10 @@ import {
 } from 'react-native';
 
 import type { TutorSession } from '@/types/tutoring';
+import {
+  useAppTheme,
+  type ThemeColors,
+} from '@/context/ThemeContext';
 
 type SessionCardProps = {
   session: TutorSession;
@@ -21,6 +24,9 @@ function SessionCard({
   onPress,
   distance,
 }: SessionCardProps) {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
+
   return (
     <Pressable
       style={styles.card}
@@ -83,85 +89,86 @@ function SessionCard({
 
 export default memo(SessionCard);
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    marginBottom: 16,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#F1DCE2',
-    elevation: 2,
-  },
-  colorBar: {
-    height: 6,
-    width: '100%',
-  },
-  content: {
-    padding: 16,
-  },
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  category: {
-    color: '#C83255',
-    fontSize: 12,
-    fontWeight: '700',
-    backgroundColor: '#FFF0F3',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-  },
-  seats: {
-    color: '#16A34A',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  subject: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#29232A',
-    marginBottom: 5,
-  },
-  tutor: {
-    fontSize: 14,
-    color: '#82747A',
-    marginBottom: 8,
-  },
-  description: {
-    fontSize: 13,
-    color: '#A99BA0',
-    lineHeight: 20,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#F1DCE2',
-    marginVertical: 14,
-  },
-  info: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#55464C',
-  },
-  room: {
-    fontSize: 12,
-    color: '#A99BA0',
-    marginTop: 6,
-  },
-  distanceContainer: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#FFF0F3',
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 20,
-    marginTop: 12,
-  },
-  distanceText: {
-    color: '#A52445',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      marginBottom: 16,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: colors.border,
+      elevation: 2,
+    },
+    colorBar: {
+      height: 6,
+      width: '100%',
+    },
+    content: {
+      padding: 16,
+    },
+    topRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 10,
+    },
+    category: {
+      color: colors.primary,
+      fontSize: 12,
+      fontWeight: '700',
+      backgroundColor: colors.primarySoft,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 20,
+    },
+    seats: {
+      color: colors.success,
+      fontSize: 12,
+      fontWeight: '600',
+    },
+    subject: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 5,
+    },
+    tutor: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    description: {
+      fontSize: 13,
+      color: colors.muted,
+      lineHeight: 20,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+      marginVertical: 14,
+    },
+    info: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.label,
+    },
+    room: {
+      fontSize: 12,
+      color: colors.muted,
+      marginTop: 6,
+    },
+    distanceContainer: {
+      alignSelf: 'flex-start',
+      backgroundColor: colors.primarySoft,
+      paddingHorizontal: 11,
+      paddingVertical: 7,
+      borderRadius: 20,
+      marginTop: 12,
+    },
+    distanceText: {
+      color: colors.primaryDark,
+      fontSize: 12,
+      fontWeight: '700',
+    },
+  });

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import {
@@ -23,6 +22,10 @@ import {
 import { hasConflict } from '@/utils/hasConflict';
 
 import type { RootStackParamList } from '@/navigation/types';
+import {
+  useAppTheme,
+  type ThemeColors,
+} from '@/context/ThemeContext';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -34,6 +37,9 @@ export default function BookSessionScreen({
   navigation,
 }: Props) {
   const { sessionId } = route.params;
+
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
 
   const { data: sessions = [] } = useSessions();
 
@@ -221,7 +227,7 @@ export default function BookSessionScreen({
           studentIdError ? styles.inputError : null,
         ]}
         placeholder="Enter your 10-digit Student ID"
-        placeholderTextColor="#A99BA0"
+        placeholderTextColor={colors.muted}
         value={studentId}
         onChangeText={(value) => {
           setStudentId(
@@ -250,7 +256,7 @@ export default function BookSessionScreen({
           topicError ? styles.inputError : null,
         ]}
         placeholder="What topic do you need help with?"
-        placeholderTextColor="#A99BA0"
+        placeholderTextColor={colors.muted}
         value={topic}
         onChangeText={(value) => {
           setTopic(value);
@@ -276,7 +282,7 @@ export default function BookSessionScreen({
         disabled={createBooking.isPending}
       >
         {createBooking.isPending ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.primaryText} />
         ) : (
           <Text style={styles.submitButtonText}>
             {conflict
@@ -297,136 +303,137 @@ export default function BookSessionScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFF7F8',
-  },
-  content: {
-    padding: 22,
-    paddingBottom: 40,
-  },
-  title: {
-    fontSize: 27,
-    fontWeight: '800',
-    color: '#29232A',
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#82747A',
-    marginTop: 8,
-    marginBottom: 25,
-    lineHeight: 21,
-  },
-  sessionCard: {
-    backgroundColor: '#FFF0F3',
-    padding: 18,
-    borderRadius: 15,
-    marginBottom: 20,
-  },
-  sessionLabel: {
-    color: '#C83255',
-    fontSize: 12,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  sessionTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#29232A',
-  },
-  sessionInfo: {
-    color: '#55464C',
-    marginTop: 7,
-    fontSize: 13,
-  },
-  conflictCard: {
-    backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#FECACA',
-    padding: 16,
-    borderRadius: 13,
-    marginBottom: 20,
-  },
-  conflictTitle: {
-    color: '#B91C1C',
-    fontSize: 16,
-    fontWeight: '800',
-    marginBottom: 8,
-  },
-  conflictMessage: {
-    color: '#7F1D1D',
-    fontSize: 13,
-    lineHeight: 20,
-    marginBottom: 12,
-  },
-  conflictSubject: {
-    color: '#991B1B',
-    fontWeight: '800',
-    fontSize: 15,
-  },
-  conflictSchedule: {
-    color: '#7F1D1D',
-    fontSize: 13,
-    marginTop: 5,
-  },
-  conflictRoom: {
-    color: '#7F1D1D',
-    fontSize: 13,
-    marginTop: 5,
-  },
-  conflictHint: {
-    color: '#991B1B',
-    fontSize: 12,
-    marginTop: 12,
-    fontWeight: '600',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#29232A',
-    marginBottom: 9,
-    marginTop: 12,
-  },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#F1DCE2',
-    borderRadius: 12,
-    padding: 15,
-    color: '#29232A',
-    fontSize: 14,
-  },
-  topicInput: {
-    height: 120,
-  },
-  inputError: {
-    borderColor: '#DC2626',
-  },
-  error: {
-    color: '#DC2626',
-    fontSize: 12,
-    marginTop: 6,
-  },
-  submitButton: {
-    backgroundColor: '#C83255',
-    borderRadius: 12,
-    padding: 17,
-    alignItems: 'center',
-    marginTop: 28,
-  },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 15,
-  },
-  warningNote: {
-    color: '#B45309',
-    textAlign: 'center',
-    fontSize: 12,
-    marginTop: 10,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: 22,
+      paddingBottom: 40,
+    },
+    title: {
+      fontSize: 27,
+      fontWeight: '800',
+      color: colors.text,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginTop: 8,
+      marginBottom: 25,
+      lineHeight: 21,
+    },
+    sessionCard: {
+      backgroundColor: colors.primarySoft,
+      padding: 18,
+      borderRadius: 15,
+      marginBottom: 20,
+    },
+    sessionLabel: {
+      color: colors.primary,
+      fontSize: 12,
+      fontWeight: '700',
+      marginBottom: 8,
+    },
+    sessionTitle: {
+      fontSize: 17,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    sessionInfo: {
+      color: colors.label,
+      marginTop: 7,
+      fontSize: 13,
+    },
+    conflictCard: {
+      backgroundColor: colors.dangerSurface,
+      borderWidth: 1,
+      borderColor: colors.dangerBorder,
+      padding: 16,
+      borderRadius: 13,
+      marginBottom: 20,
+    },
+    conflictTitle: {
+      color: colors.dangerStrong,
+      fontSize: 16,
+      fontWeight: '800',
+      marginBottom: 8,
+    },
+    conflictMessage: {
+      color: colors.dangerStrong,
+      fontSize: 13,
+      lineHeight: 20,
+      marginBottom: 12,
+    },
+    conflictSubject: {
+      color: colors.dangerStrong,
+      fontWeight: '800',
+      fontSize: 15,
+    },
+    conflictSchedule: {
+      color: colors.dangerStrong,
+      fontSize: 13,
+      marginTop: 5,
+    },
+    conflictRoom: {
+      color: colors.dangerStrong,
+      fontSize: 13,
+      marginTop: 5,
+    },
+    conflictHint: {
+      color: colors.dangerStrong,
+      fontSize: 12,
+      marginTop: 12,
+      fontWeight: '600',
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.label,
+      marginBottom: 9,
+      marginTop: 12,
+    },
+    input: {
+      backgroundColor: colors.input,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 15,
+      color: colors.text,
+      fontSize: 14,
+    },
+    topicInput: {
+      height: 120,
+    },
+    inputError: {
+      borderColor: colors.danger,
+    },
+    error: {
+      color: colors.danger,
+      fontSize: 12,
+      marginTop: 6,
+    },
+    submitButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      padding: 17,
+      alignItems: 'center',
+      marginTop: 28,
+    },
+    disabledButton: {
+      opacity: 0.6,
+    },
+    submitButtonText: {
+      color: colors.primaryText,
+      fontWeight: '700',
+      fontSize: 15,
+    },
+    warningNote: {
+      color: colors.warningText,
+      textAlign: 'center',
+      fontSize: 12,
+      marginTop: 10,
+    },
+  });

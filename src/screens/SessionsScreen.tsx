@@ -8,7 +8,6 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
-  StatusBar,
   ActivityIndicator,
 } from 'react-native';
 
@@ -48,7 +47,7 @@ export default function SessionsScreen() {
   const navigation = useNavigation<NavigationProp>();
 
   // Get current theme.
-  const { colors, isDark } = useAppTheme();
+  const { colors } = useAppTheme();
 
   // Create styles using current theme colors.
   const styles = createStyles(colors);
@@ -112,10 +111,6 @@ export default function SessionsScreen() {
   if (isLoading) {
     return (
       <View style={styles.center}>
-        <StatusBar
-          barStyle={isDark ? 'light-content' : 'dark-content'}
-        />
-
         <ActivityIndicator
           size="large"
           color={colors.primary}
@@ -132,10 +127,6 @@ export default function SessionsScreen() {
   if (isError) {
     return (
       <View style={styles.center}>
-        <StatusBar
-          barStyle={isDark ? 'light-content' : 'dark-content'}
-        />
-
         <Text style={styles.errorTitle}>
           Unable to load sessions
         </Text>
@@ -158,10 +149,6 @@ export default function SessionsScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle={isDark ? 'light-content' : 'dark-content'}
-      />
-
       <FlatList
         data={filteredSessions}
         keyExtractor={(item) => String(item.id)}

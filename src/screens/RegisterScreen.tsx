@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
   View,
@@ -13,6 +12,10 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '@/navigation/types';
 import { registerStudent } from '@/services/authApi';
+import {
+  useAppTheme,
+  type ThemeColors,
+} from '@/context/ThemeContext';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
@@ -24,6 +27,9 @@ export default function RegisterScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
 
   const handleRegister = async () => {
     setError('');
@@ -84,6 +90,7 @@ export default function RegisterScreen({ navigation }: Props) {
       <TextInput
         style={styles.input}
         placeholder="Enter your full name"
+        placeholderTextColor={colors.muted}
         value={fullName}
         onChangeText={setFullName}
       />
@@ -92,6 +99,7 @@ export default function RegisterScreen({ navigation }: Props) {
       <TextInput
         style={styles.input}
         placeholder="Enter your email"
+        placeholderTextColor={colors.muted}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -102,6 +110,7 @@ export default function RegisterScreen({ navigation }: Props) {
       <TextInput
         style={styles.input}
         placeholder="At least 6 characters"
+        placeholderTextColor={colors.muted}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -111,6 +120,7 @@ export default function RegisterScreen({ navigation }: Props) {
       <TextInput
         style={styles.input}
         placeholder="Confirm your password"
+        placeholderTextColor={colors.muted}
         value={confirmPassword}
         onChangeText={setConfirmPassword}
         secureTextEntry
@@ -125,7 +135,7 @@ export default function RegisterScreen({ navigation }: Props) {
         disabled={loading}
       >
         {loading ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.primaryText} />
         ) : (
           <Text style={styles.buttonText}>Create Account</Text>
         )}
@@ -141,30 +151,40 @@ export default function RegisterScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFF7F8' },
-  content: { flexGrow: 1, justifyContent: 'center', padding: 25 },
-  title: { fontSize: 28, fontWeight: 'bold', color: '#29232A' },
-  subtitle: { color: '#82747A', marginTop: 8, marginBottom: 20 },
-  label: { color: '#55464C', fontWeight: '600', marginTop: 15, marginBottom: 8 },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#F1DCE2',
-    borderRadius: 12,
-    padding: 15,
-    color: '#29232A',
-  },
-  error: { color: '#DC2626', marginTop: 12 },
-  message: { color: '#15803D', marginTop: 12 },
-  button: {
-    backgroundColor: '#C83255',
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 25,
-  },
-  buttonText: { color: '#FFFFFF', fontWeight: 'bold' },
-  loginLink: { alignItems: 'center', marginTop: 22 },
-  link: { color: '#C83255', fontWeight: '600' },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { flexGrow: 1, justifyContent: 'center', padding: 25 },
+    title: { fontSize: 28, fontWeight: 'bold', color: colors.text },
+    subtitle: {
+      color: colors.textSecondary,
+      marginTop: 8,
+      marginBottom: 20,
+    },
+    label: {
+      color: colors.label,
+      fontWeight: '600',
+      marginTop: 15,
+      marginBottom: 8,
+    },
+    input: {
+      backgroundColor: colors.input,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 15,
+      color: colors.text,
+    },
+    error: { color: colors.danger, marginTop: 12 },
+    message: { color: colors.success, marginTop: 12 },
+    button: {
+      backgroundColor: colors.primary,
+      padding: 16,
+      borderRadius: 12,
+      alignItems: 'center',
+      marginTop: 25,
+    },
+    buttonText: { color: colors.primaryText, fontWeight: 'bold' },
+    loginLink: { alignItems: 'center', marginTop: 22 },
+    link: { color: colors.primary, fontWeight: '600' },
+  });

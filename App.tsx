@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 import {
@@ -8,6 +7,7 @@ import {
 } from '@react-navigation/native';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 
 import {
   QueryClient,
@@ -55,6 +55,11 @@ function AppContent() {
 
   return (
     <SafeAreaProvider>
+      <StatusBar
+        style={isDark ? 'light' : 'dark'}
+        animated
+      />
+
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <NavigationContainer theme={navigationTheme}>
@@ -68,10 +73,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <ThemeProvider>
+    <ThemeProvider>
+      <ErrorBoundary>
         <AppContent />
-      </ThemeProvider>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 }

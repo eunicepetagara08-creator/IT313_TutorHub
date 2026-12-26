@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 
 import {
@@ -29,9 +28,17 @@ import {
   cancelSessionReminder,
 } from '@/services/reminderNotifications';
 
+import {
+  useAppTheme,
+  type ThemeColors,
+} from '@/context/ThemeContext';
+
 const CHECK_IN_RADIUS = 200;
 
 export default function BookingsScreen() {
+  const { colors } = useAppTheme();
+  const styles = createStyles(colors);
+
   const {
     data: bookings = [],
     isLoading,
@@ -237,7 +244,7 @@ export default function BookingsScreen() {
       <View style={styles.center}>
         <ActivityIndicator
           size="large"
-          color="#C83255"
+          color={colors.primary}
         />
         <Text style={styles.muted}>
           Loading your bookings...
@@ -434,133 +441,135 @@ export default function BookingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFF7F8',
-    padding: 20,
-  },
-  title: {
-    fontSize: 27,
-    fontWeight: '800',
-    color: '#29232A',
-    marginTop: 15,
-  },
-  subtitle: {
-    color: '#82747A',
-    marginTop: 6,
-    marginBottom: 20,
-  },
-  list: {
-    paddingBottom: 30,
-  },
-  emptyContainer: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 25,
-  },
-  emptyTitle: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: '#29232A',
-    marginBottom: 8,
-  },
-  muted: {
-    color: '#82747A',
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  error: {
-    color: '#DC2626',
-    fontWeight: '700',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    padding: 18,
-    borderRadius: 15,
-    marginBottom: 15,
-    borderWidth: 1,
-    borderColor: '#F1DCE2',
-  },
-  subject: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#29232A',
-    marginBottom: 10,
-  },
-  detail: {
-    fontSize: 13,
-    color: '#55464C',
-    marginBottom: 7,
-  },
-  status: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#FCE8ED',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginTop: 8,
-  },
-  statusText: {
-    color: '#A52445',
-    fontWeight: '700',
-    fontSize: 12,
-  },
-  checkedInStatus: {
-    backgroundColor: '#FCE8ED',
-  },
-  checkedInText: {
-    color: '#15803D',
-  },
-  checkInButton: {
-    backgroundColor: '#C83255',
-    padding: 13,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 15,
-  },
-  checkInText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
-  reminderButton: {
-    backgroundColor: '#FFF0F3',
-    padding: 13,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  reminderText: {
-    color: '#92400E',
-    fontWeight: '700',
-  },
-  cancelButton: {
-    backgroundColor: '#FEE2E2',
-    padding: 13,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  cancelText: {
-    color: '#DC2626',
-    fontWeight: '700',
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  retryButton: {
-    backgroundColor: '#C83255',
-    padding: 13,
-    borderRadius: 10,
-    marginTop: 15,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 20,
+    },
+    title: {
+      fontSize: 27,
+      fontWeight: '800',
+      color: colors.text,
+      marginTop: 15,
+    },
+    subtitle: {
+      color: colors.textSecondary,
+      marginTop: 6,
+      marginBottom: 20,
+    },
+    list: {
+      paddingBottom: 30,
+    },
+    emptyContainer: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+    center: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 25,
+      backgroundColor: colors.background,
+    },
+    emptyTitle: {
+      fontSize: 19,
+      fontWeight: '700',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    muted: {
+      color: colors.textSecondary,
+      marginTop: 8,
+      textAlign: 'center',
+    },
+    error: {
+      color: colors.danger,
+      fontWeight: '700',
+    },
+    card: {
+      backgroundColor: colors.card,
+      padding: 18,
+      borderRadius: 15,
+      marginBottom: 15,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    subject: {
+      fontSize: 18,
+      fontWeight: '800',
+      color: colors.text,
+      marginBottom: 10,
+    },
+    detail: {
+      fontSize: 13,
+      color: colors.label,
+      marginBottom: 7,
+    },
+    status: {
+      alignSelf: 'flex-start',
+      backgroundColor: colors.surfaceAlt,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 20,
+      marginTop: 8,
+    },
+    statusText: {
+      color: colors.primaryDark,
+      fontWeight: '700',
+      fontSize: 12,
+    },
+    checkedInStatus: {
+      backgroundColor: colors.successSurface,
+    },
+    checkedInText: {
+      color: colors.success,
+    },
+    checkInButton: {
+      backgroundColor: colors.primary,
+      padding: 13,
+      borderRadius: 10,
+      alignItems: 'center',
+      marginTop: 15,
+    },
+    checkInText: {
+      color: colors.primaryText,
+      fontWeight: '700',
+    },
+    reminderButton: {
+      backgroundColor: colors.primarySoft,
+      padding: 13,
+      borderRadius: 10,
+      alignItems: 'center',
+      marginTop: 10,
+    },
+    reminderText: {
+      color: colors.warningText,
+      fontWeight: '700',
+    },
+    cancelButton: {
+      backgroundColor: colors.dangerSurface,
+      padding: 13,
+      borderRadius: 10,
+      alignItems: 'center',
+      marginTop: 10,
+    },
+    cancelText: {
+      color: colors.danger,
+      fontWeight: '700',
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    retryButton: {
+      backgroundColor: colors.primary,
+      padding: 13,
+      borderRadius: 10,
+      marginTop: 15,
+    },
+    buttonText: {
+      color: colors.primaryText,
+      fontWeight: '700',
+    },
+  });

@@ -61,7 +61,7 @@ export default function AppNavigator() {
             bookings.length > 0 ? bookings.length : undefined,
           tabBarBadgeStyle: {
             backgroundColor: colors.primary,
-            color: '#FFFFFF',
+            color: colors.primaryText,
             fontSize: 11,
           },
         }}

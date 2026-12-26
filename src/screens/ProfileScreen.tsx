@@ -1,10 +1,12 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
+  Pressable,
   Alert,
   ActivityIndicator,
   Image,
@@ -22,6 +24,11 @@ import {
   ThemeColors,
 } from '@/context/ThemeContext';
 
+import {
+  uploadProfileAvatar,
+  removeProfileAvatar,
+} from '@/services/profileApi';
+
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
 
@@ -31,13 +38,27 @@ export default function ProfileScreen() {
   const { colors, isDark, toggleTheme } = useAppTheme();
 
   const [loading, setLoading] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   const fullName =
     user?.user_metadata?.full_name || 'Student Account';
 
   const email = user?.email || 'No email available';
 
+  const avatarUrl =
+    typeof user?.user_metadata?.avatar_url === 'string'
+      ? user.user_metadata.avatar_url
+      : null;
+
   const styles = createStyles(colors);
+
+  // Synchronize the saved avatar with the profile store.
+  useEffect(() => {
+    setPhotoUri(avatarUrl);
+  }, [user?.id, avatarUrl, setPhotoUri]);
+
+  // Prefer the current account's saved URL.
+  const displayedPhoto = photoUri || avatarUrl;
 
   const handlePermissionDenied = (message: string) => {
     Alert.alert('Permission Required', message, [
@@ -49,6 +70,52 @@ export default function ProfileScreen() {
     ]);
   };
 
+  // Upload the selected image to Supabase Storage.
+  const uploadSelectedPhoto = async (
+    asset: ImagePicker.ImagePickerAsset,
+  ) => {
+    if (!user?.id) {
+      Alert.alert('Login Required', 'Please log in again.');
+      return;
+    }
+
+    if (!asset.base64) {
+      Alert.alert(
+        'Photo Error',
+        'Unable to read the selected photo. Please select another image.',
+      );
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const uploadedUrl = await uploadProfileAvatar(
+        user.id,
+        asset.base64,
+        asset.mimeType,
+      );
+
+      // Update the displayed profile picture.
+      setPhotoUri(uploadedUrl);
+
+      Alert.alert(
+        'Success',
+        'Your profile picture has been uploaded successfully.',
+      );
+    } catch (error) {
+      console.error('Avatar upload error:', error);
+
+      Alert.alert(
+        'Upload Failed',
+        'Unable to upload your profile picture. Please check your internet connection and try again.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Choose an image from the phone gallery.
   const choosePhoto = async () => {
     try {
       const permission =
@@ -65,6 +132,7 @@ export default function ProfileScreen() {
             'Gallery permission is blocked. Please enable it in your phone settings.',
           );
         }
+
         return;
       }
 
@@ -73,16 +141,23 @@ export default function ProfileScreen() {
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: true,
       });
 
-      if (!result.canceled && result.assets?.[0]?.uri) {
-        setPhotoUri(result.assets[0].uri);
+      if (!result.canceled && result.assets?.[0]) {
+        await uploadSelectedPhoto(result.assets[0]);
       }
-    } catch {
-      Alert.alert('Error', 'Unable to open your photo gallery.');
+    } catch (error) {
+      console.error('Gallery error:', error);
+
+      Alert.alert(
+        'Error',
+        'Unable to open your photo gallery.',
+      );
     }
   };
 
+  // Take a new profile picture using the camera.
   const takePhoto = async () => {
     try {
       const permission =
@@ -99,6 +174,7 @@ export default function ProfileScreen() {
             'Camera permission is blocked. Please enable it in your phone settings.',
           );
         }
+
         return;
       }
 
@@ -107,52 +183,102 @@ export default function ProfileScreen() {
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: true,
       });
 
-      if (!result.canceled && result.assets?.[0]?.uri) {
-        setPhotoUri(result.assets[0].uri);
+      if (!result.canceled && result.assets?.[0]) {
+        await uploadSelectedPhoto(result.assets[0]);
       }
-    } catch {
-      Alert.alert('Error', 'Unable to open your camera.');
+    } catch (error) {
+      console.error('Camera error:', error);
+
+      Alert.alert(
+        'Error',
+        'Unable to open your camera.',
+      );
     }
   };
 
+  // Remove the saved profile picture.
   const removePhoto = () => {
+    if (!user?.id) {
+      Alert.alert('Error', 'Please log in again.');
+      return;
+    }
+
     Alert.alert(
       'Remove Profile Photo',
       'Are you sure you want to remove your profile photo?',
       [
-        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
         {
           text: 'Remove',
           style: 'destructive',
-          onPress: () => setPhotoUri(null),
+          onPress: async () => {
+            try {
+              setRemoving(true);
+
+              await removeProfileAvatar(user.id);
+
+              setPhotoUri(null);
+
+              Alert.alert(
+                'Success',
+                'Your profile picture has been removed.',
+              );
+            } catch (error) {
+              console.error('Avatar removal error:', error);
+
+              Alert.alert(
+                'Error',
+                'Unable to remove your profile picture. Please try again.',
+              );
+            } finally {
+              setRemoving(false);
+            }
+          },
         },
       ],
     );
   };
 
+  // Log out of the current account.
   const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to log out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Logout',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            setLoading(true);
-            await signOut();
-          } catch {
-            Alert.alert(
-              'Error',
-              'Unable to log out. Please try again.',
-            );
-          } finally {
-            setLoading(false);
-          }
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to log out?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
         },
-      },
-    ]);
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setLoading(true);
+
+              await signOut();
+
+              setPhotoUri(null);
+            } catch (error) {
+              console.error('Logout error:', error);
+
+              Alert.alert(
+                'Error',
+                'Unable to log out. Please try again.',
+              );
+            } finally {
+              setLoading(false);
+            }
+          },
+        },
+      ],
+    );
   };
 
   return (
@@ -164,28 +290,35 @@ export default function ProfileScreen() {
       <View style={styles.headerRow}>
         <Text style={styles.title}>My Profile</Text>
 
-        <TouchableOpacity
-          style={styles.themeToggle}
+        <Pressable
+          style={({ pressed }) => [
+            styles.themeToggle,
+            pressed && styles.themeTogglePressed,
+          ]}
           onPress={toggleTheme}
-          activeOpacity={0.8}
-          accessibilityRole="switch"
-          accessibilityLabel="Toggle dark mode"
-          accessibilityState={{ checked: isDark }}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isDark
+              ? 'Switch to light mode'
+              : 'Switch to dark mode'
+          }
+          accessibilityHint="Changes the app theme right away"
         >
           <Ionicons
             name={isDark ? 'sunny' : 'moon'}
             size={23}
             color={colors.primary}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Profile Card */}
       <View style={styles.profileCard}>
         <View style={styles.avatarContainer}>
-          {photoUri ? (
+          {displayedPhoto ? (
             <Image
-              source={{ uri: photoUri }}
+              source={{ uri: displayedPhoto }}
               style={styles.avatar}
             />
           ) : (
@@ -198,34 +331,62 @@ export default function ProfileScreen() {
         </View>
 
         <Text style={styles.name}>{fullName}</Text>
+
         <Text style={styles.email}>{email}</Text>
 
+        {/* Choose Photo */}
         <TouchableOpacity
           style={styles.photoButton}
           onPress={choosePhoto}
+          disabled={loading || removing}
           activeOpacity={0.8}
         >
-          <Text style={styles.photoButtonText}>Choose Photo</Text>
+          {loading ? (
+            <ActivityIndicator color={colors.primaryText} />
+          ) : (
+            <Text style={styles.photoButtonText}>
+              Choose Photo
+            </Text>
+          )}
         </TouchableOpacity>
 
+        {/* Take Photo */}
         <TouchableOpacity
           style={styles.cameraButton}
           onPress={takePhoto}
+          disabled={loading || removing}
           activeOpacity={0.8}
         >
-          <Text style={styles.cameraButtonText}>Take Photo</Text>
+          <Text style={styles.cameraButtonText}>
+            Take Photo
+          </Text>
         </TouchableOpacity>
 
-        {photoUri && (
-          <TouchableOpacity onPress={removePhoto}>
-            <Text style={styles.removeText}>Remove Photo</Text>
+        {/* Remove Photo */}
+        {displayedPhoto && (
+          <TouchableOpacity
+            onPress={removePhoto}
+            disabled={loading || removing}
+          >
+            {removing ? (
+              <ActivityIndicator
+                color={colors.danger}
+                style={{ marginTop: 15 }}
+              />
+            ) : (
+              <Text style={styles.removeText}>
+                Remove Photo
+              </Text>
+            )}
           </TouchableOpacity>
         )}
       </View>
 
       {/* Student Information */}
       <View style={styles.infoCard}>
-        <Text style={styles.label}>Student Information</Text>
+        <Text style={styles.label}>
+          Student Information
+        </Text>
 
         <Text style={styles.info}>
           Campus: USTP Villanueva
@@ -244,13 +405,15 @@ export default function ProfileScreen() {
       <TouchableOpacity
         style={styles.logoutButton}
         onPress={handleLogout}
-        disabled={loading}
+        disabled={loading || removing}
         activeOpacity={0.8}
       >
         {loading ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.primaryText} />
         ) : (
-          <Text style={styles.logoutText}>Logout</Text>
+          <Text style={styles.logoutText}>
+            Logout
+          </Text>
         )}
       </TouchableOpacity>
     </ScrollView>
@@ -293,6 +456,11 @@ const createStyles = (colors: ThemeColors) =>
       borderWidth: 1,
       borderColor: colors.border,
       elevation: 3,
+    },
+
+    themeTogglePressed: {
+      opacity: 0.75,
+      transform: [{ scale: 0.94 }],
     },
 
     profileCard: {
@@ -356,7 +524,7 @@ const createStyles = (colors: ThemeColors) =>
     },
 
     photoButtonText: {
-      color: '#FFFFFF',
+      color: colors.primaryText,
       fontWeight: '700',
     },
 
@@ -403,7 +571,7 @@ const createStyles = (colors: ThemeColors) =>
     },
 
     logoutButton: {
-      backgroundColor: '#DC2626',
+      backgroundColor: colors.dangerButton,
       borderRadius: 12,
       padding: 16,
       alignItems: 'center',
@@ -411,7 +579,7 @@ const createStyles = (colors: ThemeColors) =>
     },
 
     logoutText: {
-      color: '#FFFFFF',
+      color: colors.onDanger,
       fontSize: 16,
       fontWeight: '700',
     },
